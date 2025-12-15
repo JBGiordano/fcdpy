@@ -2,7 +2,7 @@ import numpy as np
 from scipy.fft import fft2, fftshift, ifft2
 from skimage.restoration import unwrap_phase
 import matplotlib.pyplot as plt
-from pyfcd.fourier import fourier
+import pyfcd.fourier as fourier
 from pyfcd.carriers import Carrier
     
 class fcd:
@@ -36,9 +36,6 @@ class fcd:
     
     @classmethod
     def height_from_layers(cls,layers):  
-    """
-    
-    """
         fluid = layers[-2][1]   #son los índices
         before_camera = layers[-1][1]
         alpha = 1 - before_camera / fluid

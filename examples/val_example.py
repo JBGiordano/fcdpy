@@ -28,7 +28,7 @@ X,Y, h,Ii, values,I0, calibration_factor = val(0, func = gauss_sin, centrado_si 
 
 fig, ax = plt.subplots(1,3, figsize = (10,4))
 
-im0 = ax[0].imshow(Ii, origin='lower')
+im0 = ax[0].imshow(Ii, origin='lower', cmap = "grey")
 cbar = fig.colorbar(im0, ax=ax[0], orientation='horizontal')
 ax[0].set_title('Displaced pattern')
 
@@ -39,3 +39,5 @@ ax[1].set_title('Height map \n returned by FCD')
 im2 = ax[2].imshow(values-h, origin='lower')
 cbar = fig.colorbar(im2, ax=ax[2], orientation='horizontal')
 ax[2].set_title('Height differences \n <' + f'{np.max(np.abs(values-h))*100/(np.max(np.abs(values))):.2f}%')
+
+plt.show()

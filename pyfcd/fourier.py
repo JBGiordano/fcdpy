@@ -2,7 +2,7 @@ import numpy as np
 from scipy.fft import fft2, fftshift, fftfreq, ifft2
 from skimage.measure import regionprops, label
 
-def find_peaks(cls, image):
+def find_peaks( image):
     """
     Identify dominant frequency peaks in FFT spectrum.
     
@@ -15,29 +15,29 @@ def find_peaks(cls, image):
     image_fft = fftshift(np.abs(fft2(image - np.mean(image))))
 
     def highpass_mask():
-        ks_mesh_x, ks_mesh_y = cls.wavenumber_meshgrid(image_fft.shape, shifted=True)
+        ks_mesh_x, ks_mesh_y = wavenumber_meshgrid(image_fft.shape, shifted=True)
         kmin = 4 * np.pi / min(image.shape)
         return (ks_mesh_x**2 + ks_mesh_y**2) > kmin**2
 
     def angles(testing_peak):
-        testing_peak_frequency = cls.pixel_to_wavenumber(image_fft.shape, testing_peak)
+        testing_peak_frequency = pixel_to_wavenumber(image_fft.shape, testing_peak)
         return abs(np.arctan2(*testing_peak_frequency))
 
     def dependendancy(testing_peak):
-        first_peak_frequency = cls.pixel_to_wavenumber(image_fft.shape, rightmost_peak)
-        testing_peak_frequency = cls.pixel_to_wavenumber(image_fft.shape, testing_peak)
+        first_peak_frequency = pixel_to_wavenumber(image_fft.shape, rightmost_peak)
+        testing_peak_frequency = pixel_to_wavenumber(image_fft.shape, testing_peak)
         return abs(np.dot(first_peak_frequency, testing_peak_frequency))
 
     image_fft *= highpass_mask()
     threshold = 0.5 * np.max(image_fft)
 
-    peak_locations = cls.find_peak_locations(image_fft, threshold, 4)
+    peak_locations = find_peak_locations(image_fft, threshold, 4)
     rightmost_peak = min(peak_locations, key=angles)
     perpendicular_peak = min(peak_locations, key=dependendancy)
 
     return rightmost_peak, perpendicular_peak
 
-def wavenumber(cls,size, calibration_factor=1, shifted=False):
+def wavenumber(size, calibration_factor=1, shifted=False):
  
     """
     Compute the wavenumber (spatial frequency) vector. 
@@ -51,7 +51,7 @@ def wavenumber(cls,size, calibration_factor=1, shifted=False):
     frequencies = fftfreq(size, calibration_factor/(2*np.pi))
     return fftshift(frequencies) if shifted else frequencies
 
-def wavenumber_meshgrid(cls, shape, calibration_factor=1, shifted=False):
+def wavenumber_meshgrid( shape, calibration_factor=1, shifted=False):
     """
     Create a 2D meshgrid of wavenumbers.
     
@@ -63,11 +63,11 @@ def wavenumber_meshgrid(cls, shape, calibration_factor=1, shifted=False):
     Returns:
         tuple: (kx, ky) meshgrid arrays in 'ij' indexing
     """
-    k_rows = cls.wavenumber(shape[0], calibration_factor, shifted)
-    k_cols = cls.wavenumber(shape[1], calibration_factor, shifted)
+    k_rows = wavenumber(shape[0], calibration_factor, shifted)
+    k_cols = wavenumber(shape[1], calibration_factor, shifted)
     return np.meshgrid(k_rows, k_cols, indexing='ij')
 
-def remove_degeneracy(cls,kx, ky, shape):
+def remove_degeneracy(kx, ky, shape):
     """
     Remove Fourier space degeneracy at Nyquist frequencies.
     
@@ -85,7 +85,7 @@ def remove_degeneracy(cls,kx, ky, shape):
     if shape[0] % 2 == 0:
         ky[shape[0]//2+1, :] = 0  # Remove degeneracy at ky=Ny/2 leading to imaginary part.
 
-def pixel_to_wavenumber(cls,image_shape, locations, calibration_factor=1):
+def pixel_to_wavenumber(image_shape, locations, calibration_factor=1):
     """
     Convert pixel coordinates to wavenumber values.
     
@@ -97,15 +97,15 @@ def pixel_to_wavenumber(cls,image_shape, locations, calibration_factor=1):
     Returns:
         np.ndarray: Corresponding wavenumber coordinates
     """
-    k_space_rows = cls.wavenumber(image_shape[0], calibration_factor, shifted=True)
-    k_space_cols = cls.wavenumber(image_shape[1], calibration_factor, shifted=True)
+    k_space_rows = wavenumber(image_shape[0], calibration_factor, shifted=True)
+    k_space_cols = wavenumber(image_shape[1], calibration_factor, shifted=True)
 
     if isinstance(locations[0], np.ndarray):
         return np.array([[k_space_rows[loc[0]], k_space_cols[loc[1]]] for loc in locations])
     else:
         return np.array([k_space_rows[locations[0]], k_space_cols[locations[1]]])
 
-def integrate_in_fourier(cls,gradient_x, gradient_y, calibration_factor=1):  # TODO: Agregar contribución lineal opcional.
+def integrate_in_fourier(gradient_x, gradient_y, calibration_factor=1):  # TODO: Agregar contribución lineal opcional.
     """
     Reconstruct a field from its gradients using Fourier integration.
     
@@ -117,18 +117,18 @@ def integrate_in_fourier(cls,gradient_x, gradient_y, calibration_factor=1):  # T
     Returns:
         np.ndarray: Reconstructed scalar field
     """    
-    ky, kx = cls.wavenumber_meshgrid(gradient_x.shape, calibration_factor)  # TODO: Precalcular esto en FCD() con referencia.
+    ky, kx = wavenumber_meshgrid(gradient_x.shape, calibration_factor)  # TODO: Precalcular esto en FCD() con referencia.
     k2 = kx ** 2 + ky ** 2
     k2[0, 0] = 1
 
-    cls.remove_degeneracy(kx, ky, gradient_x.shape)
+    remove_degeneracy(kx, ky, gradient_x.shape)
 
     gradient_x_hat, gradient_y_hat = fft2(gradient_x), fft2(gradient_y)
     integrated_hat = (-1.0j * kx * gradient_x_hat + -1.0j * ky * gradient_y_hat) / k2
 
     return np.real(ifft2(integrated_hat))
 
-def find_peak_locations(cls,image, threshold, no_peaks):
+def find_peak_locations(image, threshold, no_peaks):
     """
     Detect brightest peaks in thresholded image.
     

@@ -2,7 +2,7 @@ import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from scipy.fft import fft2, ifft2, ifftshift
-from pyfcd.fourier import fourier
+import pyfcd.fourier as fourier
 from skimage.draw import disk
 import numpy as np
 
