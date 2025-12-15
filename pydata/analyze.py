@@ -35,7 +35,7 @@ def load_image(path: str) -> np.ndarray:
     '''
     return io.imread(path, as_gray=True).astype(np.float32)
 
-def mask(image, smoothed = 14, show_mask = False, find_center = False):
+def mask(image, smoothed = 14, show = False, find_center = False):
     '''
     Creates a mask for the region related to the floating structure and detects its center.
 
@@ -45,7 +45,7 @@ def mask(image, smoothed = 14, show_mask = False, find_center = False):
         2D grayscale image as a NumPy array .
     smoothed : int, optional
         Size of the smoothing filter applied before masking.
-    show_mask : bool, default=False
+    show :  bool, default=False
         If True, displays the generated mask.
     center: bool, default=False
         If True, calculates the center as a tuple (cy, cx)
@@ -71,7 +71,7 @@ def mask(image, smoothed = 14, show_mask = False, find_center = False):
     mask = labels == r.label  
     masked = image * mask
     
-    if show_mask: 
+    if show: 
         fig, ax = plt.subplots(1, 3, figsize=(10,4))
             
         ax[0].imshow(image, cmap="gray")
@@ -207,7 +207,7 @@ def folder( reference_path, displaced_dir, layers, square_size,
                         print("Invalid input, keeping previous smoothed.")
         else:
             if show_mask:
-                raise(ValueError("If show_mask == True, expect smoothed too"))
+                raise(ValueError("If show == True, expect smoothed too"))
 
 
     for i, fname in tqdm(
